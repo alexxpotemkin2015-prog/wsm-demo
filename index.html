@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВИДИМ ДЕНЬГИ · Кабинет собственника · ДЕМО для «Звезда Белогорья» / «Волнистые»</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0A1628;--surface:#0F1B2D;--elevated:#1A2942;--line:#1f2f4a;--text:#fff;--muted:#A8B5C7;
+    --cyan:#4DC3FF;--coral:#FF8B6B;--mint:#00D4A8;--warn:#FFB85C;--bad:#FF6B6B;--purple:#9b6bff;--yellow:#ffd06b}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .brand-block{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:38px;height:38px;border-radius:50%;background:var(--bg);border:1.5px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--cyan)}
+  .brand-text{font-size:12px;color:var(--muted);line-height:1.25}
+  .brand-text strong{color:var(--text);display:block;font-size:14px;font-weight:700}
+  .filters{display:flex;gap:10px;flex-wrap:wrap}
+  .filter-group{display:flex;align-items:center;gap:6px}
+  .filter-group label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  select{background:var(--elevated);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  .sync-info{font-size:11px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:6px}
+  .sync-dot{width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 8px var(--mint)}
+  .demo-tag{background:rgba(255,184,92,.12);color:var(--warn);border:1px solid rgba(255,184,92,.4);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px}
+  nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:2px;position:sticky;top:63px;z-index:49;overflow-x:auto}
+  nav.tabs button{background:transparent;color:var(--muted);border:none;padding:13px 14px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  nav.tabs button:hover{color:var(--text)}
+  nav.tabs button.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+  nav.tabs button .num{color:var(--cyan);font-family:monospace;font-size:10px;margin-right:5px;opacity:.7}
+  main{padding:18px 24px 70px}
+  section.tab-content{display:none}
+  section.tab-content.active{display:block;animation:fade .15s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .sec-head{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+  .sec-head .ic{width:34px;height:34px;border-radius:8px;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:17px}
+  .sec-head h2{font-size:17px;margin:0}
+  .sec-head .who{font-size:11.5px;color:var(--muted)}
+  .src-tag{margin-left:auto;font-size:11px;color:var(--muted);background:var(--elevated);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+  .src-tag b{color:var(--cyan)}
+  .row{display:grid;gap:14px;margin-bottom:14px}
+  .cols-2{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:repeat(3,1fr)}.cols-4{grid-template-columns:repeat(4,1fr)}
+  .cols-5{grid-template-columns:repeat(5,1fr)}.cols-6{grid-template-columns:repeat(6,1fr)}
+  .cols-32{grid-template-columns:3fr 2fr}.cols-23{grid-template-columns:2fr 3fr}
+  @media(max-width:1100px){.cols-3,.cols-4,.cols-5,.cols-6,.cols-32,.cols-23{grid-template-columns:1fr 1fr}}
+  @media(max-width:700px){.row{grid-template-columns:1fr!important}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 15px;position:relative;min-height:90px}
+  .kpi-icon{position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:6px;background:rgba(77,195,255,.1);display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:13px;font-weight:700}
+  .kpi-label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  .kpi-value{font-size:23px;font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}
+  .kpi-value.s{font-size:19px}
+  .kpi-delta{font-size:11px;margin-top:5px}
+  .kpi-delta.up{color:var(--mint)}.kpi-delta.dn{color:var(--bad)}.kpi-delta.flat{color:var(--muted)}
+  .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+  .chart-head{display:flex;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .chart-title{font-size:14px;font-weight:700}
+  .chart-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .chart-wrap{position:relative;height:240px}.chart-wrap.short{height:180px}.chart-wrap.tall{height:300px}
+  .data-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .data-table th{background:var(--elevated);color:var(--muted);padding:8px 9px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  .data-table td{padding:8px 9px;border-bottom:1px solid var(--line)}
+  .data-table tr:hover td{background:rgba(255,255,255,.02)}
+  .data-table .num{text-align:right}
+  .data-table .pos{color:var(--mint)}.data-table .neg{color:var(--bad)}
+  .data-table .total{background:var(--elevated);font-weight:700}
+  .table-scroll{max-height:420px;overflow-y:auto;border-radius:8px;border:1px solid var(--line)}
+  .impl-note{margin-top:10px;padding:9px 12px;background:rgba(77,195,255,.05);border:1px dashed rgba(77,195,255,.25);border-radius:6px;font-size:11px;color:var(--muted);line-height:1.5}
+  .impl-note strong{color:var(--cyan);font-weight:600}
+  .alert{display:flex;gap:10px;align-items:flex-start;background:var(--elevated);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12.5px}
+  .alert.bad{border-left:3px solid var(--bad)}.alert.warn{border-left:3px solid var(--warn)}.alert.good{border-left:3px solid var(--mint)}
+  .alert-icon{width:20px;height:20px;border-radius:5px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  .bdg{padding:1px 7px;border-radius:4px;font-size:11px;font-weight:700}
+  .bdg-bad{background:rgba(255,107,107,.15);color:var(--bad)}.bdg-good{background:rgba(0,212,168,.15);color:var(--mint)}.bdg-warn{background:rgba(255,184,92,.15);color:var(--warn)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .step .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--cyan);color:var(--bg);font-weight:800;text-align:center;line-height:26px;font-size:13px}
+  .step h4{margin:8px 0 4px;font-size:14px}
+  .step .t{font-size:11px;color:var(--warn);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .step ul{margin:8px 0 0;padding-left:16px;font-size:12px;color:var(--muted)}
+  .step li{margin:3px 0}
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:900px){.price-grid{grid-template-columns:1fr}}
+  .price{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .price.featured{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+  .price h4{margin:0 0 2px;font-size:15px}
+  .price .amt{font-size:22px;font-weight:800;margin:8px 0;color:var(--cyan)}
+  .price ul{padding-left:16px;margin:8px 0 0;font-size:12px;color:var(--muted)}
+  .arch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;margin:6px 0}
+  .arch .box{background:var(--elevated);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-weight:600}
+  .arch .arr{color:var(--cyan);font-weight:800}
+  .banner{background:linear-gradient(90deg,rgba(77,195,255,.10),rgba(0,212,168,.06));border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:var(--muted)}
+  .banner b{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-block">
+    <div class="brand-mark">ВД</div>
+    <div class="brand-text"><strong>ВИДИМ ДЕНЬГИ</strong>Кабинет собственника · DataLens</div>
+  </div>
+  <div class="filters">
+    <div class="filter-group"><label>Юрлицо</label><select><option>Группа (консолидация)</option><option>ООО «Звезда Белогорья»</option><option>ООО «Волнистые»</option><option>ИП (если есть)</option></select></div>
+    <div class="filter-group"><label>Период</label><select><option>Апрель 2026</option><option>1 кв. 2026</option><option>12 мес</option></select></div>
+  </div>
+  <span class="demo-tag">⚙ ДЕМО · условные данные</span>
+  <div class="sync-info"><span class="sync-dot"></span>Источник: 1С:Фреш · банк · склад</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="active" data-tab="overview"><span class="num">01</span>Обзор · Собственник</button>
+  <button data-tab="pnl"><span class="num">02</span>P&amp;L · ОПиУ</button>
+  <button data-tab="cash"><span class="num">03</span>ДДС · Деньги</button>
+  <button data-tab="cost"><span class="num">04</span>Себестоимость по SKU</button>
+  <button data-tab="prod"><span class="num">05</span>Производство</button>
+  <button data-tab="stock"><span class="num">06</span>Склад · Остатки</button>
+  <button data-tab="mix"><span class="num">07</span>Ассортимент · Каналы</button>
+  <button data-tab="kpi"><span class="num">08</span>KPI · Персонал</button>
+  <button data-tab="balance"><span class="num">09</span>Баланс · Взаиморасчёты</button>
+  <button data-tab="tax"><span class="num">10</span>Налоги · Обязательства</button>
+  <button data-tab="how"><span class="num">11</span>Как мы работаем</button>
+</nav>
+
+<main>
+
+<!-- 01 OVERVIEW -->
+<section class="tab-content active" id="tab-overview">
+  <div class="banner">📌 Это <b>демонстрационный кабинет</b> на условных цифрах, собранный под профиль вашего производства. После <b>аудита</b> мы подключаем сюда <b>ваши реальные данные из 1С:Фреш</b> — и собственник видит весь бизнес на одном экране, в реальном времени.</div>
+  <div class="sec-head"><div class="ic">🛰️</div><div><h2>Сводка собственника · один экран = всё здоровье бизнеса</h2><div class="who">P&amp;L, деньги, себестоимость, производство — консолидировано по группе</div></div><div class="src-tag">Собрано из <b>4 источников</b> · 1С:Фреш · банк · склад · производство</div></div>
+
+  <div class="row cols-6">
+    <div class="kpi"><div class="kpi-icon">₽</div><div class="kpi-label">Выручка · апр</div><div class="kpi-value">7,8 М</div><div class="kpi-delta up">▲ +6,1% к марту</div></div>
+    <div class="kpi"><div class="kpi-icon">%</div><div class="kpi-label">Валовая маржа</div><div class="kpi-value">31,2%</div><div class="kpi-delta dn">▼ −1,4 п.п.</div></div>
+    <div class="kpi"><div class="kpi-icon">₽</div><div class="kpi-label">Чистая прибыль</div><div class="kpi-value">0,62 М</div><div class="kpi-delta flat">8,0% от выручки</div></div>
+    <div class="kpi"><div class="kpi-icon">💰</div><div class="kpi-label">Cash · счета</div><div class="kpi-value">2,1 М</div><div class="kpi-delta dn">≈ 9 дней OpEx</div></div>
+    <div class="kpi"><div class="kpi-icon">🏭</div><div class="kpi-label">Выход ГП</div><div class="kpi-value">86%</div><div class="kpi-delta dn">▼ норма 90%</div></div>
+    <div class="kpi"><div class="kpi-icon">⚠</div><div class="kpi-label">Потери / отходы</div><div class="kpi-value">4,2%</div><div class="kpi-delta dn">▼ норма 2,5%</div></div>
+  </div>
+
+  <div class="row cols-32">
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">Выручка и валовая прибыль · 12 месяцев</div><div class="chart-sub">Группа · ₽ млн · источник 1С:Фреш + банк</div></div></div>
+      <div class="chart-wrap tall"><canvas id="ch-rev"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">Что требует внимания собственника</div><div class="chart-sub">Автоалёрты из правил витрины</div></div></div>
+      <div class="alert bad"><div class="alert-icon">!</div><div><strong>Васаби и Кор. креветка</strong> — маржа <span class="bdg bdg-bad">2% и −2%</span>. Дорогие ароматизаторы съедают прибыль. Поднять цену или вывести из матрицы.</div></div>
+      <div class="alert warn"><div class="alert-icon">⚠</div><div><strong>Потери на обжарке</strong> 4,2% при норме 2,5% = −180 тыс ₽/мес. Проверить настройку линии / смену №2.</div></div>
+      <div class="alert warn"><div class="alert-icon">⚠</div><div><strong>Кассовый разрыв риск</strong> 22–26 апр (−0,9 М): дебиторка сети «зависла», а сырьё и ЗП по графику.</div></div>
+      <div class="alert good"><div class="alert-icon">✓</div><div><strong>Соль и Чеснок</strong> дают <span class="bdg bdg-good">54% прибыли</span> при 37% марже — ядро ассортимента.</div></div>
+    </div>
+  </div>
+
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Из чего складывается себестоимость</div><div class="chart-sub">Структура прямых затрат, %</div></div></div><div class="chart-wrap"><canvas id="ch-coststruct"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">P&amp;L водопад · апрель</div><div class="chart-sub">От выручки до чистой прибыли, ₽ млн</div></div></div><div class="chart-wrap"><canvas id="ch-waterfall"></canvas></div></div>
+  </div>
+  <div class="impl-note"><strong>Логика:</strong> все показатели считаются автоматически из первички в 1С:Фреш (продажи, закуп сырья, выпуск) + банковские выписки. Собственник заходит и видит факт без запросов к бухгалтеру.</div>
+</section>
+
+<!-- 02 P&L -->
+<section class="tab-content" id="tab-pnl">
+  <div class="sec-head"><div class="ic">📊</div><div><h2>P&amp;L · Отчёт о прибылях и убытках (ОПиУ)</h2><div class="who">Структура прибыли · план-факт · по методу начисления</div></div><div class="src-tag">Источник: <b>1С:Фреш</b> + банк · сверено</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">Выручка · апр</div><div class="kpi-value">7,80 М</div><div class="kpi-delta up">▲ план 7,50 М · 104%</div></div>
+    <div class="kpi"><div class="kpi-label">Валовая прибыль</div><div class="kpi-value">2,43 М</div><div class="kpi-delta flat">маржа 31,2%</div></div>
+    <div class="kpi"><div class="kpi-label">EBITDA</div><div class="kpi-value">0,78 М</div><div class="kpi-delta flat">10,0%</div></div>
+    <div class="kpi"><div class="kpi-label">Чистая прибыль</div><div class="kpi-value">0,62 М</div><div class="kpi-delta dn">▼ план 0,71 М · 87%</div></div>
+  </div>
+  <div class="row cols-23">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Структура P&amp;L по месяцам</div><div class="chart-sub">Stacked · % от выручки · сырьё / упаковка / ФОТ / логистика / прочее / прибыль</div></div></div><div class="chart-wrap tall"><canvas id="ch-pnl-stack"></canvas></div></div>
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">ОПиУ · апрель · план / факт</div></div></div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Статья</th><th class="num">Факт</th><th class="num">План</th><th class="num">ФМ %</th></tr></thead>
+        <tbody>
+          <tr><td>Выручка</td><td class="num">7 800</td><td class="num">7 500</td><td class="num pos">104%</td></tr>
+          <tr><td>− Сырьё и материалы</td><td class="num">3 510</td><td class="num">3 300</td><td class="num neg">106%</td></tr>
+          <tr><td>− Упаковка</td><td class="num">640</td><td class="num">620</td><td class="num">103%</td></tr>
+          <tr><td>− ФОТ производства</td><td class="num">720</td><td class="num">700</td><td class="num">103%</td></tr>
+          <tr><td>− Потери / брак</td><td class="num">300</td><td class="num">180</td><td class="num neg">167%</td></tr>
+          <tr class="total"><td>Валовая прибыль</td><td class="num">2 430</td><td class="num">2 480</td><td class="num">98%</td></tr>
+          <tr><td>− Логистика</td><td class="num">430</td><td class="num">420</td><td class="num">102%</td></tr>
+          <tr><td>− Коммерческие (сети, бонусы)</td><td class="num">560</td><td class="num">540</td><td class="num">104%</td></tr>
+          <tr><td>− Адмін / офис</td><td class="num">660</td><td class="num">650</td><td class="num">102%</td></tr>
+          <tr class="total"><td>EBITDA</td><td class="num">780</td><td class="num">870</td><td class="num neg">90%</td></tr>
+          <tr><td>− Налоги (УСН) / прочее</td><td class="num">160</td><td class="num">160</td><td class="num">100%</td></tr>
+          <tr class="total"><td>Чистая прибыль</td><td class="num pos">620</td><td class="num">710</td><td class="num neg">87%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="impl-note"><strong>План-факт по каждой строке</strong> с подсветкой отклонений. Видно сразу: план по прибыли не выполнен из-за <strong>потерь (167% от нормы)</strong> и роста цены сырья — а не из-за продаж.</div>
+</section>
+
+<!-- 03 CASH -->
+<section class="tab-content" id="tab-cash">
+  <div class="sec-head"><div class="ic">💧</div><div><h2>ДДС · Движение денег и платёжный календарь</h2><div class="who">Касса по факту · прогноз · риск кассового разрыва</div></div><div class="src-tag">Источник: <b>банк</b> + дебиторка + график платежей</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">Остаток на счетах</div><div class="kpi-value">2,10 М</div><div class="kpi-delta flat">на 17.04</div></div>
+    <div class="kpi"><div class="kpi-label">Поступления · прогноз 14 дн</div><div class="kpi-value">6,80 М</div><div class="kpi-delta up">из них дебиторка 4,9 М</div></div>
+    <div class="kpi"><div class="kpi-label">Платежи · план 14 дн</div><div class="kpi-value">7,40 М</div><div class="kpi-delta dn">сырьё + ЗП + налоги</div></div>
+    <div class="kpi"><div class="kpi-label">Мин. остаток (прогноз)</div><div class="kpi-value">−0,9 М</div><div class="kpi-delta dn">▼ разрыв 22–26 апр</div></div>
+  </div>
+  <div class="row cols-32">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Прогноз остатка денег · 30 дней</div><div class="chart-sub">3 сценария: лучший / базовый / худший по инкассо</div></div></div><div class="chart-wrap tall"><canvas id="ch-cash"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Дебиторка по контрагентам</div></div></div>
+      <div class="table-scroll"><table class="data-table"><thead><tr><th>Контрагент</th><th class="num">Долг, ₽</th><th class="num">Отсрочка</th></tr></thead>
+      <tbody>
+        <tr><td>Сеть «Перекрёсток»</td><td class="num">2 180 000</td><td class="num">45 дн</td></tr>
+        <tr><td>Дистрибьютор ЦФО</td><td class="num">1 240 000</td><td class="num">30 дн</td></tr>
+        <tr><td>«Ароматный мир»</td><td class="num">760 000</td><td class="num">21 дн</td></tr>
+        <tr><td>WineStyle / опт</td><td class="num">520 000</td><td class="num">14 дн</td></tr>
+        <tr><td class="neg">Просрочка &gt;60 дн</td><td class="num neg">200 000</td><td class="num neg">⚠</td></tr>
+        <tr class="total"><td>Итого дебиторка</td><td class="num">4 900 000</td><td class="num"></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="impl-note"><strong>Логика:</strong> прогноз = остаток + ожидаемое инкассо дебиторки − платежи (сырьё, ЗП, налоги). Система за неделю предупреждает о разрыве 22–26 апр и предлагает сдвинуть авансы поставщикам.</div>
+</section>
+
+<!-- 04 COST BY SKU -->
+<section class="tab-content" id="tab-cost">
+  <div class="sec-head"><div class="ic">🧮</div><div><h2>Себестоимость и маржа по каждой SKU</h2><div class="who">Реальная себестоимость по рецептуре → маржа по вкусу</div></div><div class="src-tag">Источник: <b>спецификации</b> + закуп сырья + выпуск</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">Средняя маржа</div><div class="kpi-value">29,3%</div><div class="kpi-delta flat">по портфелю</div></div>
+    <div class="kpi"><div class="kpi-label">Прибыльных SKU</div><div class="kpi-value">8 из 10</div><div class="kpi-delta up">▲ ядро держит</div></div>
+    <div class="kpi"><div class="kpi-label">Убыточных SKU</div><div class="kpi-value">2</div><div class="kpi-delta dn">▼ Васаби, Креветка</div></div>
+    <div class="kpi"><div class="kpi-label">Потенциал прибыли</div><div class="kpi-value">+210 тыс/мес</div><div class="kpi-delta up">▲ если поднять цену 2 SKU</div></div>
+  </div>
+  <div class="row cols-23">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Маржа по вкусам, %</div><div class="chart-sub">Красным — ниже порога рентабельности</div></div></div><div class="chart-wrap tall"><canvas id="ch-sku-margin"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Вклад в прибыль (ABC)</div><div class="chart-sub">Кто реально кормит бизнес</div></div></div><div class="chart-wrap tall"><canvas id="ch-sku-abc"></canvas></div></div>
+  </div>
+  <div class="chart-card" style="margin-top:14px"><div class="chart-head"><div><div class="chart-title">Калькуляция по SKU · апрель</div><div class="chart-sub">Цена опт − себестоимость = маржа · ₽ за пачку 70 г</div></div></div>
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th>Вкус (SKU)</th><th class="num">Цена опт</th><th class="num">Себест.</th><th class="num">Маржа ₽</th><th class="num">Маржа %</th><th class="num">Объём, тыс пач</th><th class="num">Прибыль, тыс ₽</th></tr></thead>
+      <tbody>
+        <tr><td>Соль</td><td class="num">38</td><td class="num">24</td><td class="num pos">14</td><td class="num pos">37%</td><td class="num">95</td><td class="num pos">1 330</td></tr>
+        <tr><td>Чеснок</td><td class="num">40</td><td class="num">25</td><td class="num pos">15</td><td class="num pos">38%</td><td class="num">88</td><td class="num pos">1 320</td></tr>
+        <tr><td>Сыр</td><td class="num">44</td><td class="num">31</td><td class="num pos">13</td><td class="num">30%</td><td class="num">76</td><td class="num pos">988</td></tr>
+        <tr><td>Сметана-зелень</td><td class="num">43</td><td class="num">30</td><td class="num pos">13</td><td class="num">30%</td><td class="num">61</td><td class="num pos">793</td></tr>
+        <tr><td>Бекон</td><td class="num">45</td><td class="num">33</td><td class="num pos">12</td><td class="num">27%</td><td class="num">54</td><td class="num pos">648</td></tr>
+        <tr><td>Хрен</td><td class="num">41</td><td class="num">30</td><td class="num pos">11</td><td class="num">27%</td><td class="num">30</td><td class="num pos">330</td></tr>
+        <tr><td>Паприка</td><td class="num">42</td><td class="num">31</td><td class="num pos">11</td><td class="num">26%</td><td class="num">40</td><td class="num pos">440</td></tr>
+        <tr><td>Стейк на гриле</td><td class="num">50</td><td class="num">41</td><td class="num pos">9</td><td class="num warn">18%</td><td class="num">22</td><td class="num pos">198</td></tr>
+        <tr><td>Васаби</td><td class="num">48</td><td class="num">47</td><td class="num warn">1</td><td class="num neg">2%</td><td class="num">18</td><td class="num warn">18</td></tr>
+        <tr><td>Кор. креветка</td><td class="num">52</td><td class="num">53</td><td class="num neg">−1</td><td class="num neg">−2%</td><td class="num">12</td><td class="num neg">−12</td></tr>
+        <tr class="total"><td>Итого / средн.</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">29%</td><td class="num">496</td><td class="num pos">6 053</td></tr>
+      </tbody>
+    </table></div>
+    <div class="impl-note"><strong>Это и есть ключевой ответ на ваш запрос:</strong> реальная себестоимость каждой позиции из рецептуры и фактического закупа сырья. Сразу видно, что Васаби и Креветка работают в ноль/минус — решение по цене или матрице принимается на цифрах, а не на ощущениях.</div>
+  </div>
+</section>
+
+<!-- 05 PRODUCTION -->
+<section class="tab-content" id="tab-prod">
+  <div class="sec-head"><div class="ic">🏭</div><div><h2>Производство · выпуск и эффективность</h2><div class="who">Сырьё → выпуск → готовая продукция · выход и потери</div></div><div class="src-tag">Источник: <b>сменные отчёты</b> + склад</div></div>
+  <div class="row cols-5">
+    <div class="kpi"><div class="kpi-label">Выпуск · апр</div><div class="kpi-value">34,2 т</div><div class="kpi-delta up">▲ +4%</div></div>
+    <div class="kpi"><div class="kpi-label">Выход ГП</div><div class="kpi-value">86%</div><div class="kpi-delta dn">▼ норма 90%</div></div>
+    <div class="kpi"><div class="kpi-label">Потери / отходы</div><div class="kpi-value">4,2%</div><div class="kpi-delta dn">▼ норма 2,5%</div></div>
+    <div class="kpi"><div class="kpi-label">Выработка / смена</div><div class="kpi-value">1,42 т</div><div class="kpi-delta flat">24 смены</div></div>
+    <div class="kpi"><div class="kpi-label">Себест. потерь</div><div class="kpi-value">300 тыс</div><div class="kpi-delta dn">▼ перерасход 180 тыс</div></div>
+  </div>
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Выпуск по неделям, тонн</div></div></div><div class="chart-wrap"><canvas id="ch-output"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Выход ГП и потери по сменам, %</div><div class="chart-sub">Смена №2 — стабильно выше потери</div></div></div><div class="chart-wrap"><canvas id="ch-yield"></canvas></div></div>
+  </div>
+  <div class="impl-note"><strong>Учёт потерь, списаний, отходов и эффективности</strong> — прямо из вашего ТЗ. Видно, где «утекает» сырьё: смена №2 даёт потери 6,1% против 2,9% у смены №1. Это −90 тыс ₽/мес только на одной смене.</div>
+</section>
+
+<!-- 06 STOCK -->
+<section class="tab-content" id="tab-stock">
+  <div class="sec-head"><div class="ic">📦</div><div><h2>Склад · остатки и движение материалов</h2><div class="who">Сырьё и готовая продукция · дни запаса · риск дефицита</div></div><div class="src-tag">Источник: <b>складской учёт</b> 1С</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">Запас сырья</div><div class="kpi-value">1,9 М</div><div class="kpi-delta flat">≈ 16 дней</div></div>
+    <div class="kpi"><div class="kpi-label">Запас ГП</div><div class="kpi-value">1,1 М</div><div class="kpi-delta flat">≈ 9 дней продаж</div></div>
+    <div class="kpi"><div class="kpi-label">Неликвид / залежи</div><div class="kpi-value">140 тыс</div><div class="kpi-delta dn">▼ Васаби, Креветка</div></div>
+    <div class="kpi"><div class="kpi-label">Риск дефицита</div><div class="kpi-value">2 позиции</div><div class="kpi-delta dn">▼ масло, упаковка</div></div>
+  </div>
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Остатки сырья · дни запаса</div><div class="chart-sub">Красным — ниже точки заказа</div></div></div><div class="chart-wrap"><canvas id="ch-stock"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Остатки ГП по вкусам, тыс пачек</div></div></div><div class="chart-wrap"><canvas id="ch-fg"></canvas></div></div>
+  </div>
+  <div class="impl-note"><strong>Прозрачный складской учёт:</strong> остатки сырья и ГП в реальном времени, точка заказа, подсветка дефицита (масло и упаковка кончатся через 5–6 дней) и неликвида. Меньше «воздуха» в остатках и стопов производства.</div>
+</section>
+
+<!-- 07 MIX / CHANNELS -->
+<section class="tab-content" id="tab-mix">
+  <div class="sec-head"><div class="ic">🛒</div><div><h2>Ассортимент и каналы продаж</h2><div class="who">Где зарабатываем, какой канал прибыльнее</div></div><div class="src-tag">Источник: <b>продажи</b> 1С + отгрузки</div></div>
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Выручка по каналам, ₽ млн</div></div></div><div class="chart-wrap"><canvas id="ch-channels"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Маржа по каналам, %</div><div class="chart-sub">Сети дают объём, но маржа ниже из-за бонусов</div></div></div><div class="chart-wrap"><canvas id="ch-channel-margin"></canvas></div></div>
+  </div>
+  <div class="impl-note"><strong>Аналитика прибыльности ассортимента и каналов:</strong> федеральные сети дают оборот, но маржа в них 22% против 34% в прямом опте из-за ретробонусов и отсрочек. Это база для решений «куда давить».</div>
+</section>
+
+<!-- 08 KPI -->
+<section class="tab-content" id="tab-kpi">
+  <div class="sec-head"><div class="ic">🎯</div><div><h2>KPI · производство и персонал</h2><div class="who">Показатели для контроля и мотивации</div></div><div class="src-tag">Источник: <b>выпуск</b> + ФОТ + смены</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">ФОТ / кг продукции</div><div class="kpi-value">21,1 ₽</div><div class="kpi-delta dn">▼ норма 18 ₽</div></div>
+    <div class="kpi"><div class="kpi-label">Выработка на чел/смена</div><div class="kpi-value">0,28 т</div><div class="kpi-delta flat">5 чел в смене</div></div>
+    <div class="kpi"><div class="kpi-label">% брака</div><div class="kpi-value">3,1%</div><div class="kpi-delta dn">▼ смена №2</div></div>
+    <div class="kpi"><div class="kpi-label">Простои линии</div><div class="kpi-value">7,4%</div><div class="kpi-delta dn">▼ переналадки</div></div>
+  </div>
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Выработка и брак по сменам</div></div></div><div class="chart-wrap"><canvas id="ch-shift"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Динамика ФОТ на кг, ₽</div></div></div><div class="chart-wrap"><canvas id="ch-labor"></canvas></div></div>
+  </div>
+  <div class="impl-note"><strong>Система KPI:</strong> привязываем премию смены к выходу ГП и % брака. Демо показывает: смена №1 эффективнее смены №2 на ~12% — основа для честной мотивации и разбора причин.</div>
+</section>
+
+<!-- 09 BALANCE / SETTLEMENTS -->
+<section class="tab-content" id="tab-balance">
+  <div class="sec-head"><div class="ic">⚖️</div><div><h2>Управленческий баланс и взаиморасчёты</h2><div class="who">Активы / пассивы · дебиторка и кредиторка по срокам · расчёты с поставщиками</div></div><div class="src-tag">Источник: <b>1С:Фреш</b> + банк · сверено</div></div>
+  <div class="row cols-5">
+    <div class="kpi"><div class="kpi-label">Активы (валюта баланса)</div><div class="kpi-value s">13,4 М</div><div class="kpi-delta flat">на 17.04</div></div>
+    <div class="kpi"><div class="kpi-label">Чистый оборотный капитал</div><div class="kpi-value s">6,4 М</div><div class="kpi-delta up">▲ покрывает операционку</div></div>
+    <div class="kpi"><div class="kpi-label">Дебиторка</div><div class="kpi-value s">4,9 М</div><div class="kpi-delta dn">▼ 0,4 М просрочка</div></div>
+    <div class="kpi"><div class="kpi-label">Кредиторка</div><div class="kpi-value s">3,2 М</div><div class="kpi-delta flat">поставщики + налоги</div></div>
+    <div class="kpi"><div class="kpi-label">Чистый долг</div><div class="kpi-value s">0,4 М</div><div class="kpi-delta up">▲ низкий (кредиты − деньги)</div></div>
+  </div>
+
+  <div class="row cols-23">
+    <div class="chart-card">
+      <div class="chart-head"><div><div class="chart-title">Управленческий баланс · апрель</div><div class="chart-sub">Откуда деньги (пассивы) и где они лежат (активы), ₽ млн</div></div></div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>АКТИВЫ</th><th class="num">₽ млн</th><th>ПАССИВЫ</th><th class="num">₽ млн</th></tr></thead>
+        <tbody>
+          <tr><td>Основные средства (линия, оборуд.)</td><td class="num">3,4</td><td>Кредиторка поставщикам</td><td class="num">3,2</td></tr>
+          <tr><td>Запасы сырья</td><td class="num">1,9</td><td>Налоги к уплате (УСН)</td><td class="num">0,4</td></tr>
+          <tr><td>Запасы готовой продукции</td><td class="num">1,1</td><td>Кредиты и займы</td><td class="num">2,5</td></tr>
+          <tr><td>Дебиторская задолженность</td><td class="num">4,9</td><td>Собственный капитал</td><td class="num">7,3</td></tr>
+          <tr><td>Деньги на счетах</td><td class="num">2,1</td><td></td><td class="num"></td></tr>
+          <tr class="total"><td>Итого активы</td><td class="num">13,4</td><td>Итого пассивы</td><td class="num">13,4</td></tr>
+        </tbody>
+      </table></div>
+      <div class="impl-note"><strong>Сходимость баланса</strong> — контроль корректности всего учёта. Видно структуру: 60% активов «заморожено» в дебиторке и запасах — главный резерв высвобождения денег.</div>
+    </div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Структура баланса</div></div></div><div class="chart-wrap tall"><canvas id="ch-balance"></canvas></div></div>
+  </div>
+
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Дебиторка vs кредиторка по срокам (aging)</div><div class="chart-sub">Кто кому и насколько «просел», ₽ млн</div></div></div><div class="chart-wrap"><canvas id="ch-aging"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Кредиторка по поставщикам</div></div></div><div class="chart-wrap"><canvas id="ch-cred"></canvas></div></div>
+  </div>
+
+  <div class="chart-card" style="margin-top:14px">
+    <div class="chart-head"><div><div class="chart-title">Взаиморасчёты с поставщиками · апрель</div><div class="chart-sub">Долг, отсрочка, просрочка, оборот за месяц</div></div></div>
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th>Поставщик</th><th>Что поставляет</th><th class="num">Оборот/мес</th><th class="num">Текущий долг</th><th class="num">Отсрочка</th><th class="num">Просрочка</th></tr></thead>
+      <tbody>
+        <tr><td>Хлебозавод №3</td><td>сухарь-заготовка</td><td class="num">1 980 000</td><td class="num">1 300 000</td><td class="num">21 дн</td><td class="num pos">—</td></tr>
+        <tr><td>Масложиркомбинат</td><td>масло для обжарки</td><td class="num">1 140 000</td><td class="num">620 000</td><td class="num">14 дн</td><td class="num pos">—</td></tr>
+        <tr><td>«Спайс-Трейд»</td><td>специи, ароматизаторы</td><td class="num">720 000</td><td class="num">480 000</td><td class="num">30 дн</td><td class="num neg">50 000</td></tr>
+        <tr><td>«ПакЛайн»</td><td>плёнка, упаковка</td><td class="num">620 000</td><td class="num">400 000</td><td class="num">14 дн</td><td class="num pos">—</td></tr>
+        <tr><td>Логистика / прочее</td><td>доставка, услуги</td><td class="num">430 000</td><td class="num">400 000</td><td class="num">7 дн</td><td class="num pos">—</td></tr>
+        <tr class="total"><td>Итого</td><td></td><td class="num">4 890 000</td><td class="num">3 200 000</td><td class="num"></td><td class="num neg">50 000</td></tr>
+      </tbody>
+    </table></div>
+    <div class="impl-note"><strong>Прямо из вашего запроса:</strong> прозрачные взаиморасчёты с каждым поставщиком — сколько должны, когда платить, где просрочка. Система ведёт платёжную дисциплину и не даёт «уйти в просрочку» по ключевому сырью (масло — критичная позиция).</div>
+  </div>
+</section>
+
+<!-- 10 TAXES / LIABILITIES -->
+<section class="tab-content" id="tab-tax">
+  <div class="sec-head"><div class="ic">🧾</div><div><h2>Налоги и обязательства</h2><div class="who">Налоговый календарь · кредиты и займы · график платежей</div></div><div class="src-tag">Источник: <b>1С:Фреш</b> + банк</div></div>
+  <div class="row cols-4">
+    <div class="kpi"><div class="kpi-label">Налоги к уплате</div><div class="kpi-value s">0,40 М</div><div class="kpi-delta flat">текущие обязательства</div></div>
+    <div class="kpi"><div class="kpi-label">Налоговая нагрузка</div><div class="kpi-value s">5,1%</div><div class="kpi-delta flat">от выручки · УСН Д−Р</div></div>
+    <div class="kpi"><div class="kpi-label">Кредиты и займы</div><div class="kpi-value s">2,50 М</div><div class="kpi-delta up">▲ обслуживается</div></div>
+    <div class="kpi"><div class="kpi-label">Ближайший платёж</div><div class="kpi-value s">28.04</div><div class="kpi-delta dn">▼ аванс УСН 180 тыс</div></div>
+  </div>
+
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Налоговая нагрузка по месяцам, тыс ₽</div><div class="chart-sub">УСН · страховые взносы · НДФЛ</div></div></div><div class="chart-wrap"><canvas id="ch-tax"></canvas></div></div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">График снижения долга по кредитам, ₽ млн</div></div></div><div class="chart-wrap"><canvas id="ch-debt"></canvas></div></div>
+  </div>
+
+  <div class="row cols-2">
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Налоговый календарь · ближайшие платежи</div></div></div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Платёж</th><th class="num">Сумма, ₽</th><th class="num">Срок</th><th>Статус</th></tr></thead>
+        <tbody>
+          <tr><td>Страховые взносы (за работников)</td><td class="num">120 000</td><td class="num">28.04</td><td><span class="bdg bdg-warn">скоро</span></td></tr>
+          <tr><td>НДФЛ удержанный</td><td class="num">90 000</td><td class="num">28.04</td><td><span class="bdg bdg-warn">скоро</span></td></tr>
+          <tr><td>Аванс УСН (Д−Р) за 1 кв</td><td class="num">180 000</td><td class="num">28.04</td><td><span class="bdg bdg-warn">скоро</span></td></tr>
+          <tr><td>Страховые ИП «за себя»</td><td class="num">12 000</td><td class="num">30.04</td><td><span class="bdg bdg-good">в плане</span></td></tr>
+          <tr class="total"><td>Итого в апреле</td><td class="num">402 000</td><td class="num"></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="chart-card"><div class="chart-head"><div><div class="chart-title">Кредиты и займы · детализация</div></div></div>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Обязательство</th><th class="num">Остаток</th><th class="num">Ставка</th><th class="num">Платёж/мес</th><th class="num">Погашение</th></tr></thead>
+        <tbody>
+          <tr><td>Кредит на оборудование</td><td class="num">1 800 000</td><td class="num">18%</td><td class="num">95 000</td><td class="num">06.2027</td></tr>
+          <tr><td>Оборотный кредит</td><td class="num">700 000</td><td class="num">22%</td><td class="num">40 000</td><td class="num">12.2026</td></tr>
+          <tr class="total"><td>Итого</td><td class="num">2 500 000</td><td class="num"></td><td class="num">135 000</td><td class="num"></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="impl-note"><strong>Контроль обязательств:</strong> налоговый календарь и график кредитов сведены в один экран и попадают в прогноз ДДС. Система заранее предупреждает о крупных списаниях (28 апреля — 402 тыс налогов + 135 тыс по кредитам) и помогает не словить кассовый разрыв. <strong>Точные ставки и режим (УСН 6% или 15%) настраиваются под вас на этапе аудита.</strong></div>
+</section>
+
+<!-- 11 HOW WE WORK -->
+<section class="tab-content" id="tab-how">
+  <div class="sec-head"><div class="ic">🤝</div><div><h2>Как мы реализуем проект</h2><div class="who">Этапы · сроки · стоимость · формат сотрудничества</div></div></div>
+
+  <div class="chart-card" style="margin-bottom:14px">
+    <div class="chart-title" style="margin-bottom:10px">Архитектура решения</div>
+    <div class="arch">
+      <span class="box">1С:Фреш<br><span style="color:var(--muted);font-weight:400;font-size:11px">первичка, продажи, склад</span></span>
+      <span class="arr">→</span>
+      <span class="box">ETL / выгрузки<br><span style="color:var(--muted);font-weight:400;font-size:11px">авто-сбор данных</span></span>
+      <span class="arr">→</span>
+      <span class="box">Витрина (ClickHouse)<br><span style="color:var(--muted);font-weight:400;font-size:11px">единая модель учёта</span></span>
+      <span class="arr">→</span>
+      <span class="box" style="border-color:var(--cyan)">Дашборды DataLens<br><span style="color:var(--muted);font-weight:400;font-size:11px">этот кабинет</span></span>
+    </div>
+    <div class="impl-note"><strong>Важно:</strong> мы не ломаем ваш 1С:Фреш и не заставляем менять бухгалтерию. Берём данные из неё, достраиваем управленческий слой и отдаём собственнику понятные отчёты.</div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div class="t">1–2 недели</div><h4>Аудит</h4><ul><li>Диагностика 1С:Фреш и процессов</li><li>Ревизия номенклатуры и рецептур</li><li>Карта «как есть» + ТЗ</li><li>Точная оценка стоимости проекта</li></ul></div>
+    <div class="step"><span class="n">2</span><div class="t">2–3 недели</div><h4>Методология</h4><ul><li>Модель управленческого учёта</li><li>Спецификации (нормы сырья на SKU)</li><li>Методика себестоимости и потерь</li><li>Статьи P&amp;L / ДДС, KPI</li></ul></div>
+    <div class="step"><span class="n">3</span><div class="t">4–6 недель</div><h4>Внедрение</h4><ul><li>Производственный и складской учёт</li><li>ETL из 1С → витрина</li><li>Себестоимость по SKU</li><li>Дашборды: P&amp;L, ДДС, выпуск, остатки</li></ul></div>
+    <div class="step"><span class="n">4</span><div class="t">ежемесячно</div><h4>Сопровождение</h4><ul><li>Регулярная аналитика и разбор</li><li>Новые отчёты по запросу</li><li>Обучение команды</li><li>Поддержка и развитие</li></ul></div>
+  </div>
+
+  <h3 style="margin:22px 0 10px;color:var(--text)">Стоимость · ориентир (финал — после аудита)</h3>
+  <div class="price-grid">
+    <div class="price"><h4>Аудит</h4><div class="amt">от 30–60 тыс ₽</div><div style="font-size:12px;color:var(--muted)">1–2 недели. Зачитывается в стоимость проекта при продолжении.</div><ul><li>Диагностика данных и процессов</li><li>ТЗ и план внедрения</li><li>Точная смета</li></ul></div>
+    <div class="price featured"><h4>Внедрение «под ключ»</h4><div class="amt">250–600 тыс ₽</div><div style="font-size:12px;color:var(--muted)">~2–3 месяца. Финал зависит от числа SKU и готовности данных.</div><ul><li>Управленческий + производственный учёт</li><li>Себестоимость по SKU</li><li>P&amp;L, ДДС, склад, KPI</li><li>Кабинет собственника на DataLens</li></ul></div>
+    <div class="price"><h4>Сопровождение</h4><div class="amt">от 30–80 тыс ₽/мес</div><div style="font-size:12px;color:var(--muted)">Долгосрочно, после внедрения.</div><ul><li>Поддержка и обновление витрин</li><li>Новые отчёты</li><li>Ежемесячный разбор с собственником</li></ul></div>
+  </div>
+  <div class="impl-note" style="margin-top:14px"><strong>Рекомендованный формат:</strong> проектное внедрение → затем ежемесячное сопровождение. Старт — с аудита: он недорогой, снимает риски и даёт точную цену проекта. Готовы начать с него на следующей неделе.</div>
+</section>
+
+</main>
+
+<script>
+const C={cyan:'#4DC3FF',coral:'#FF8B6B',mint:'#00D4A8',warn:'#FFB85C',bad:'#FF6B6B',purple:'#9b6bff',yellow:'#ffd06b',line:'#1f2f4a',muted:'#A8B5C7'};
+Chart.defaults.font.family="'Inter',-apple-system,system-ui,sans-serif";
+Chart.defaults.color=C.muted;Chart.defaults.font.size=11;
+const grid={color:C.line},gridX={color:'rgba(31,47,74,.4)'};
+const months=['май','июн','июл','авг','сен','окт','ноя','дек','янв','фев','мар','апр'];
+const charts={};
+function mk(id,cfg){const el=document.getElementById(id);if(el&&!charts[id])charts[id]=new Chart(el,cfg);}
+
+function initAll(){
+  // overview revenue + gross
+  mk('ch-rev',{type:'bar',data:{labels:months,datasets:[
+    {label:'Выручка',data:[6.1,6.4,6.8,7.0,6.9,7.2,7.5,7.8,7.1,7.3,7.4,7.8],backgroundColor:C.cyan,order:2},
+    {type:'line',label:'Валовая прибыль',data:[1.9,2.0,2.1,2.2,2.1,2.3,2.4,2.5,2.2,2.3,2.3,2.43],borderColor:C.mint,backgroundColor:C.mint,tension:.35,borderWidth:3,pointRadius:0,order:1}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid,title:{display:true,text:'₽ млн'}},x:{grid:gridX}}}});
+
+  mk('ch-coststruct',{type:'doughnut',data:{labels:['Хлеб/сухарь-заготовка','Масло обжарки','Специи/ароматизаторы','Упаковка','ФОТ цеха','Энергия/прочее'],datasets:[{data:[38,22,14,12,9,5],backgroundColor:[C.cyan,C.coral,C.yellow,C.purple,C.mint,C.muted],borderWidth:0}]},options:{plugins:{legend:{position:'right'}},cutout:'58%'}});
+
+  mk('ch-waterfall',{type:'bar',data:{labels:['Выручка','Сырьё','Упаковка','ФОТ','Потери','Логист.','Коммерч.','Адмін','Налог','Чистая'],datasets:[{data:[7.8,-3.51,-0.64,-0.72,-0.30,-0.43,-0.56,-0.66,-0.16,0.62],backgroundColor:(c)=>{const v=c.raw;return v>=7?C.cyan:(v>0&&c.dataIndex===9?C.mint:C.coral)}}]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'₽ млн'}},x:{grid:gridX,ticks:{maxRotation:60,minRotation:45}}}}});
+
+  // pnl stack
+  mk('ch-pnl-stack',{type:'bar',data:{labels:months.slice(6),datasets:[
+    {label:'Сырьё',data:[45,45,46,44,45,45],backgroundColor:C.coral,stack:'s'},
+    {label:'Упаковка',data:[8,8,8,8,8,8],backgroundColor:C.purple,stack:'s'},
+    {label:'ФОТ',data:[10,9,10,9,9,9],backgroundColor:C.yellow,stack:'s'},
+    {label:'Логист.+коммерч.',data:[13,13,13,13,13,13],backgroundColor:C.muted,stack:'s'},
+    {label:'Прочее',data:[16,15,15,16,15,16,],backgroundColor:'#33486e',stack:'s'},
+    {label:'Прибыль',data:[8,10,8,10,10,8],backgroundColor:C.mint,stack:'s'}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:gridX},y:{stacked:true,grid,max:100,title:{display:true,text:'% от выручки'}}}}});
+
+  // cash 30d scenarios
+  const days=Array.from({length:30},(_,i)=>i+1);
+  mk('ch-cash',{type:'line',data:{labels:days,datasets:[
+    {label:'Базовый',data:[2.1,2.0,1.8,1.6,1.9,1.7,1.4,1.1,1.5,1.2,0.8,0.4,0.1,-0.4,-0.9,-0.5,0.2,0.9,1.4,1.1,0.8,1.3,1.7,2.1,1.8,2.3,2.6,2.2,2.5,2.8],borderColor:C.cyan,backgroundColor:'rgba(77,195,255,.08)',fill:true,tension:.3,pointRadius:0,borderWidth:2},
+    {label:'Худший',data:[2.1,1.9,1.6,1.3,1.5,1.2,0.8,0.4,0.7,0.3,-0.2,-0.7,-1.1,-1.6,-2.1,-1.7,-1.0,-0.3,0.1,-0.2,-0.5,0.0,0.4,0.8,0.5,1.0,1.3,0.9,1.2,1.5],borderColor:C.bad,backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:1.5,borderDash:[5,4]},
+    {label:'Лучший',data:[2.1,2.1,2.0,1.9,2.2,2.1,1.9,1.7,2.1,1.9,1.6,1.3,1.1,0.8,0.5,0.9,1.6,2.2,2.7,2.5,2.3,2.8,3.1,3.5,3.2,3.6,3.9,3.6,3.9,4.2],borderColor:C.mint,backgroundColor:'transparent',tension:.3,pointRadius:0,borderWidth:1.5,borderDash:[3,3]}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid,title:{display:true,text:'остаток, ₽ млн'}},x:{grid:gridX,title:{display:true,text:'день'}}}}});
+
+  // sku margin
+  const skuL=['Чеснок','Соль','Сыр','Сметана','Бекон','Хрен','Паприка','Стейк','Васаби','Креветка'];
+  const skuM=[38,37,30,30,27,27,26,18,2,-2];
+  mk('ch-sku-margin',{type:'bar',data:{labels:skuL,datasets:[{data:skuM,backgroundColor:skuM.map(v=>v<5?C.bad:(v<20?C.warn:C.mint))}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid,title:{display:true,text:'маржа %'}},y:{grid:gridX}}}});
+
+  mk('ch-sku-abc',{type:'bar',data:{labels:['Соль','Чеснок','Сыр','Сметана','Бекон','Паприка','Хрен','Стейк','Васаби','Креветка'],datasets:[{label:'Прибыль, тыс ₽',data:[1330,1320,988,793,648,440,330,198,18,-12],backgroundColor:'#4DC3FF'}]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'тыс ₽/мес'}},x:{grid:gridX,ticks:{maxRotation:60,minRotation:45}}}}});
+
+  // production
+  mk('ch-output',{type:'bar',data:{labels:['нед 1','нед 2','нед 3','нед 4'],datasets:[{label:'Выпуск, т',data:[8.1,8.8,8.4,8.9],backgroundColor:C.cyan}]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'тонн'}},x:{grid:gridX}}}});
+  mk('ch-yield',{type:'bar',data:{labels:['нед 1','нед 2','нед 3','нед 4'],datasets:[
+    {label:'Выход ГП %',data:[87,85,86,85],backgroundColor:C.mint},
+    {label:'Потери %',data:[3.6,4.8,4.0,4.4],backgroundColor:C.bad}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid},x:{grid:gridX}}}});
+
+  // stock
+  mk('ch-stock',{type:'bar',data:{labels:['Хлеб-заготовка','Масло','Специи','Упаковка','Соль'],datasets:[{label:'Дни запаса',data:[16,5,22,6,40],backgroundColor:[C.mint,C.bad,C.mint,C.bad,C.mint]}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid,title:{display:true,text:'дни'}},y:{grid:gridX}}}});
+  mk('ch-fg',{type:'bar',data:{labels:['Соль','Чеснок','Сыр','Сметана','Бекон','Васаби','Креветка'],datasets:[{label:'Остаток ГП',data:[22,19,15,12,9,14,11],backgroundColor:C.cyan}]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'тыс пач'}},x:{grid:gridX}}}});
+
+  // channels
+  mk('ch-channels',{type:'doughnut',data:{labels:['Сети (Перекрёсток и др.)','Дистрибьюторы','Алкомаркеты','Маркетплейсы','Прямой опт'],datasets:[{data:[3.1,1.8,1.4,0.8,0.7],backgroundColor:[C.cyan,C.coral,C.yellow,C.purple,C.mint],borderWidth:0}]},options:{plugins:{legend:{position:'right'}},cutout:'55%'}});
+  mk('ch-channel-margin',{type:'bar',data:{labels:['Сети','Дистриб.','Алкомаркеты','Маркетпл.','Прямой опт'],datasets:[{data:[22,28,30,25,34],backgroundColor:[C.warn,C.cyan,C.mint,C.coral,C.mint]}]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'маржа %'}},x:{grid:gridX}}}});
+
+  // kpi
+  mk('ch-shift',{type:'bar',data:{labels:['Смена №1','Смена №2'],datasets:[
+    {label:'Выработка, т/смена',data:[1.55,1.29],backgroundColor:C.cyan,yAxisID:'y'},
+    {label:'Брак %',data:[2.1,4.0],backgroundColor:C.bad,yAxisID:'y1'}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid,position:'left',title:{display:true,text:'т/смена'}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'брак %'}},x:{grid:gridX}}}});
+  mk('ch-labor',{type:'line',data:{labels:months.slice(6),datasets:[
+    {label:'ФОТ на кг, ₽',data:[19.2,19.8,20.1,20.6,20.9,21.1],borderColor:C.coral,backgroundColor:'rgba(255,139,107,.1)',fill:true,tension:.3,pointRadius:0,borderWidth:2},
+    {label:'Норма',data:[18,18,18,18,18,18],borderColor:C.mint,borderDash:[5,4],pointRadius:0,borderWidth:1.5}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid,title:{display:true,text:'₽/кг'}},x:{grid:gridX}}}});
+
+  // balance / settlements
+  mk('ch-balance',{type:'bar',data:{labels:['Активы','Пассивы'],datasets:[
+    {label:'Осн. средства',data:[3.4,null],backgroundColor:C.cyan,stack:'b'},
+    {label:'Запасы',data:[3.0,null],backgroundColor:C.coral,stack:'b'},
+    {label:'Дебиторка',data:[4.9,null],backgroundColor:C.yellow,stack:'b'},
+    {label:'Деньги',data:[2.1,null],backgroundColor:C.mint,stack:'b'},
+    {label:'Кредиторка',data:[null,3.2],backgroundColor:C.bad,stack:'b'},
+    {label:'Налоги',data:[null,0.4],backgroundColor:C.warn,stack:'b'},
+    {label:'Кредиты',data:[null,2.5],backgroundColor:C.purple,stack:'b'},
+    {label:'Капитал',data:[null,7.3],backgroundColor:'#00C896',stack:'b'}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:gridX},y:{stacked:true,grid,title:{display:true,text:'₽ млн'}}}}});
+
+  mk('ch-aging',{type:'bar',data:{labels:['0–30 дн','31–60 дн','61–90 дн','>90 дн'],datasets:[
+    {label:'Дебиторка',data:[3.1,1.4,0.2,0.2],backgroundColor:C.cyan},
+    {label:'Кредиторка',data:[2.9,0.25,0.05,0],backgroundColor:C.coral}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid,title:{display:true,text:'₽ млн'}},x:{grid:gridX}}}});
+
+  mk('ch-cred',{type:'doughnut',data:{labels:['Хлебозавод (сухарь)','Масло','Специи','Упаковка','Логистика'],datasets:[{data:[1.30,0.62,0.48,0.40,0.40],backgroundColor:[C.cyan,C.coral,C.yellow,C.purple,C.muted],borderWidth:0}]},options:{plugins:{legend:{position:'right'}},cutout:'56%'}});
+
+  // taxes / liabilities
+  mk('ch-tax',{type:'bar',data:{labels:months.slice(6),datasets:[
+    {label:'УСН',data:[0,0,180,0,0,180],backgroundColor:C.cyan,stack:'t'},
+    {label:'Страховые взносы',data:[120,120,120,120,120,120],backgroundColor:C.coral,stack:'t'},
+    {label:'НДФЛ',data:[90,90,90,90,90,90],backgroundColor:C.yellow,stack:'t'}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:gridX},y:{stacked:true,grid,title:{display:true,text:'тыс ₽'}}}}});
+
+  mk('ch-debt',{type:'line',data:{labels:['апр','май','июн','июл','авг','сен','окт','ноя','дек'],datasets:[
+    {label:'Остаток долга',data:[2.50,2.37,2.24,2.11,1.98,1.85,1.72,1.59,1.46],borderColor:C.coral,backgroundColor:'rgba(255,139,107,.1)',fill:true,tension:.3,pointRadius:0,borderWidth:2}
+  ]},options:{plugins:{legend:{display:false}},scales:{y:{grid,title:{display:true,text:'₽ млн'}},x:{grid:gridX}}}});
+}
+
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  });
+});
+initAll();
+</script>
+</body>
+</html>
